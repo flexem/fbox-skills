@@ -1,7 +1,7 @@
 # FBox CLI 技能
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-green.svg)](https://github.com/flexem/fbox-skills)
+[![Version](https://img.shields.io/badge/version-0.1.2-green.svg)](https://github.com/flexem/fbox-skills)
 
 通过命令行工具 `fboxcli` 为 Claude Code 提供 FBox 工业物联网设备管理能力，适合自动化脚本和批量运维场景。
 
@@ -38,6 +38,10 @@ fboxcli auth login -u user@example.com -p password
 # 查看设备
 fboxcli box list
 
+# 获取 VPN 透传详细日志（数字 ID 或序列号）
+fboxcli box diagnostic-log 12345 --json
+fboxcli box diagnostic-log --box-no FB001234 --json
+
 # 读取监控点
 fboxcli dmon get-value 12345 --ids 1001,1002 --json
 
@@ -60,7 +64,7 @@ fboxcli history query --ids 2001 --begin 1700000000000 --end 1700086400000 --jso
 - **工具类型**: 本地 CLI（Rust 编译的二进制文件）
 - **API 端点**: `https://openapi.fbox360.com`
 - **命令数量**: 11 个模块，40+ 个子命令
-- **输出格式**: 表格（默认）/ JSON（`--json` 标志）
+- **输出格式**: 表格（默认）/ JSON（`--json` 标志）。诊断日志命令默认输出原文
 - **认证方式**: OAuth2 client_credentials 或 password grant，Token 自动管理
 
 ## 许可证
