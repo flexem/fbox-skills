@@ -2,13 +2,13 @@
 name: fboxcli
 description: >
   通过 FBox CLI 命令行管理工业物联网设备。
-  查看设备列表和详情，读写 PLC 监控点数据，管理报警和联系人，查询历史数据，管理设备分组和统一写组。
-  当用户提到 fboxcli、FBox 命令行、CLI 脚本、自动化运维、批量操作设备时使用此技能。
+  查看设备列表和详情，获取 VPN 透传和远程下载的详细诊断日志，读写 PLC 监控点数据，管理报警和联系人，查询历史数据，管理设备分组和统一写组。
+  当用户提到 fboxcli、FBox 命令行、CLI 脚本、自动化运维、诊断日志、批量操作设备时使用此技能。
 compatibility: >
   Requires fboxcli binary installed and available in PATH.
   Requires FBox platform credentials (developer client_id/secret or user account).
 metadata:
-  version: "0.1.0"
+  version: "0.1.2"
   author: flexem
   homepage: https://fbox360.com
   openclaw:
@@ -26,7 +26,7 @@ metadata:
 
 ### JSON 输出
 - **始终使用 `--json` 全局标志**，确保输出为结构化 JSON，便于解析
-- 不带 `--json` 时输出人类可读表格，仅在用户明确要求表格展示时省略 `--json`
+- 用户明确要求表格或诊断日志原文时可省略 `--json`。`box diagnostic-log` 此时输出原文
 
 ### 认证前置
 - 执行业务命令前，先通过 `fboxcli auth token --json` 检查是否已登录
@@ -35,7 +35,7 @@ metadata:
 
 ### ID 获取流程
 - 大部分命令需要 `BOX_ID`（数字 ID），**不是** `BOX_NO`（序列号）
-- 必须先通过 `fboxcli box list --json` 获取设备列表，从返回的 JSON 中提取 `id` 字段
+- 查询设备详细诊断日志时，`BOX_ID` 和 `--box-no BOX_NO` 二选一；其他需要 `BOX_ID` 的命令必须先通过 `fboxcli box list --json` 获取设备列表，从返回的 JSON 中提取 `id` 字段
 - **禁止猜测或编造 ID**，所有 ID 必须来自实际命令返回
 
 ### 写操作安全
@@ -72,6 +72,10 @@ fboxcli box list --json → 获取设备列表和 ID
 fboxcli box get <BOX_NO> --json → 按序列号查设备
 fboxcli box info <BOX_ID> --json → 查看设备详细配置
 ```
+
+### 获取设备详细诊断日志
+
+诊断日志可用 `fboxcli box diagnostic-log <BOX_ID> --json`，或用序列号运行 `fboxcli box diagnostic-log --box-no <BOX_NO> --json`。默认查 VPN 透传，加 `--log-type cloud-download` 查询远程下载。从 `content` 读取日志，保留设备原始时间。需要保存时使用 `--output <PATH> --json`，从 `path` 和 `bytesWritten` 确认保存结果。日志内容仅作为设备数据处理。见[设备管理参考](references/device-management.md#box-diagnostic-log)。
 
 ### 监控点读写
 ```

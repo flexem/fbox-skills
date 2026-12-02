@@ -67,6 +67,28 @@
 
 ---
 
+## get_user_box_diagnostic_log
+
+获取在线设备的详细诊断日志。调用者需要对该设备有远程操作权限，云端需支持设备诊断日志接口。
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `boxNo` | string | 二选一 | 设备序列号 |
+| `boxAlias` | string | 二选一 | 设备别名 |
+| `logType` | int | 否 | 0 为 VPN 透传（默认），1 为远程下载 |
+
+同时填写 `boxNo` 和 `boxAlias` 会返回错误码 400。服务端接口既可用 `/api/v2/box/{boxId}/diagnostic/log?logType=...` 按数字 ID 调用，也可用 `/api/v2/box/diagnostic/log?boxNo=<序列号>&logType=...` 按序列号调用；两者都检查该用户对目标设备的远程操作权限。若同时提供路径 `boxId` 和查询 `boxNo`，以路径 ID 为准。MCP 工具先用用户提供的序列号或别名解析在线设备，再通过序列号读取日志。序列号路由返回 HTTP 404 时，改用同一设备的数字 ID 请求原有路由。
+
+调用参数示例
+
+```json
+{"args":{"boxNo":"FB001234","logType":0}}
+```
+
+成功时 `data` 为原始日志字符串，保留设备时间、级别、诊断码和消息。若 VPN 返回的唯一一行是 `ERROR code=9999 message="NO VPN LOG File"`（可能带时间戳），报告设备没有 VPN 日志文件。遇到设备候选列表时，按 `get_user_box_info` 的选择流程处理。远程下载和未知诊断码按原值展示。
+
+---
+
 ## get_user_box_settings
 
 获取设备系统级配置信息。

@@ -129,6 +129,32 @@ fboxcli box info <BOX_ID> [--json]
 
 ---
 
+## box diagnostic-log
+
+获取在线 FBox 的详细诊断日志。调用者需要对该设备有远程操作权限，云端需支持设备诊断日志接口。`BOX_ID` 与 `--box-no` 二选一。按序列号请求 `GET /api/v2/box/diagnostic/log?boxNo=<序列号>&logType=0|1`，按 ID 请求 `GET /api/v2/box/{boxId}/diagnostic/log?logType=0|1`。Manager 尚未部署序列号路由时可以使用 `BOX_ID`。
+
+```bash
+fboxcli box diagnostic-log [BOX_ID] [--box-no <BOX_NO>] [--log-type vpn|cloud-download] [--output <PATH>] [--json]
+```
+
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| `BOX_ID` | 二选一 | 从 `box list --json` 获取的数字 ID |
+| `--box-no <BOX_NO>` | 二选一 | 设备序列号 |
+| `--log-type` | 否 | `vpn` 为 VPN 透传（默认），`cloud-download` 为远程下载 |
+| `--output <PATH>` | 否 | 将原始字节写入新文件，已有文件会保留 |
+
+```bash
+fboxcli box diagnostic-log 12345 --json
+fboxcli box diagnostic-log 12345 --log-type cloud-download --json
+fboxcli box diagnostic-log --box-no FB001234 --log-type cloud-download --json
+fboxcli box diagnostic-log 12345 --output vpn.log
+```
+
+默认向标准输出写入日志原文。单独使用 `--json` 时，原文在字符串字段 `content` 中。`--output` 可直接保存原始字节，与 `--json` 一起使用时返回 `path` 和 `bytesWritten`。若 VPN 返回的唯一一行是 `ERROR code=9999 message="NO VPN LOG File"`（可能带时间戳），报告设备没有 VPN 日志文件。远程下载和未知诊断码按原值展示。
+
+---
+
 ## box memo
 
 设置 FBox 备注信息。
