@@ -9,7 +9,7 @@ FBox MCP Server 是 FBox 物联网设备管理平台的 AI 接口服务，遵循
 - 实时读写 PLC 监控点数据
 - 管理设备报警（查看、确认、查询历史）
 - 查询历史采集数据（支持多粒度聚合）
-- 远程打开设备 VNC 监控画面
+- 打开设备 VNC 监控画面（仅手机 App，其他客户端不支持）
 
 **服务信息：**
 
@@ -191,7 +191,7 @@ curl -X POST https://<fboxmcp-host> \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-应返回 21 个工具的列表。
+应返回 21 个工具的列表。如果只有 `utc_now` 一个，说明没有通过认证。
 
 ---
 
@@ -218,7 +218,7 @@ curl -X POST https://<fboxmcp-host> \
 | | get_alarm_history_list | 报警历史记录 |
 | **历史数据** | get_history_data_define_list | 数据条目定义 |
 | | get_history_data_list | 历史数据查询 |
-| **远程控制** | open_vnc | 打开 VNC 远程画面 |
+| **远程控制** | open_vnc | 打开 VNC 远程画面（仅手机 App） |
 | **系统** | utc_now | 服务器当前时间 |
 
 > ⚠️ 标记的工具为写操作，AI 助手会在执行前要求你确认。
@@ -245,6 +245,7 @@ curl -X POST https://<fboxmcp-host> \
 - 检查 `url` 是否以 `/` 结尾
 - 检查 `transport` 是否为 `streamable-http`
 - 确认服务健康检查 `GET /health` 返回 200
+- 如果只看到 `utc_now` 一个工具，说明没有通过认证。列出工具时不会报错，按下面 -32600 的办法检查
 
 ### 返回 HTTP 401（"无效的 API Key" 或 "认证失败"）
 
@@ -260,7 +261,7 @@ curl -X POST https://<fboxmcp-host> \
 
 ### 工具调用返回 code 300
 
-这不是错误。表示你提供的设备名称/分组名称不够精确，服务返回了候选列表。AI 助手会将选项展示给你，选择后会自动重新调用。
+这不是错误。表示你提供的设备名称/分组名称不够精确，服务返回了候选列表。AI 助手会将选项展示给你，选择后会自动重新调用。分组、监控点、历史条目和通道的候选可能只有前 5 个，没有你要的就让 AI 助手列出全部。
 
 ### 时间显示不对
 

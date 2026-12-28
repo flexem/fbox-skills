@@ -8,7 +8,7 @@
 用户 → 设备(boxNo) → 监控点分组(groupName) → 监控点(name) → 值(value)
 ```
 
-操作监控点需逐级定位，名称写错或不完整时，每一级都会返回 `code` 300 和候选。分组和监控点的候选只有 `label`，没有 `value`，选中后把 `label` 填到对应参数。
+操作监控点需逐级定位，名称写错或不完整时，每一级都会返回 `code` 300 和候选。分组和监控点的候选只有 `label`，没有 `value`，选中后把 `label` 填到对应参数。没传名称或没有相近名称时，候选最多只有前 5 个，要看全部用 `get_user_box_dmon_group_list` 和 `get_user_box_dmon_list`。
 
 ---
 
@@ -126,9 +126,22 @@
 | boxAlias | string? | 二选一 | 设备别名 |
 | groupName | string? | 是 | 分组名称 |
 | name | string? | 是 | 监控点名称 |
-| value | string | **是** | 写入值（字符串形式，Bit 传 "true"/"false" 或 "1"/"0"，数值传数字字符串）。整数类型的点写小数会被四舍五入取整后写入（例如 12.5 写成 13），不会报错，写之前要让用户确认数值 |
+| value | string | **是** | 写入值（字符串形式，Bit 传 "true"/"false" 或 "1"/"0"，数值传数字字符串，Hex 类型传十六进制，Binary 类型传二进制）。会按监控点的小数位数和换算设置处理，见下面的"写入值怎么处理"，写之前要让用户确认数值 |
 | confirmed | bool | 执行写入时必填 | 用户确认后传 true。不传或 false 时不写入，返回 `code` 403 "需要用户二次确认" |
 | onlyOnline | bool? | 否 | 是否要求设备在线，不传时不限制 |
+
+### 写入值怎么处理
+
+服务端先按监控点的小数位数（`fracDigits`）和运算类型处理 `value`，再写到 PLC。数值取舍时不会报错：
+
+| 运算类型 | 整数和 BCD 类型 | Single、Double |
+|------|------|------|
+| 无 | 乘以 10 的 `fracDigits` 次方，还有小数就取整。例如写 12.5：`fracDigits` 为 1 时，PLC 里是 125；为 0 时是 13 | 保留 `fracDigits` 位小数。例如写 12.5：`fracDigits` 为 0 时，PLC 里是 13 |
+| 比例转换、缩放 | 按设置反算成 PLC 里的值，再取整 | 按设置反算成 PLC 里的值，再保留 `fracDigits` 位小数 |
+
+- `executeOnEdge` 为 true 的点，服务端不做上面的处理，把数值直接发给设备
+- 超出监控点允许的范围时不写入，返回 `code` 400
+- 工具不返回运算类型，不能只凭 `fracDigits` 断定 PLC 里会是多少。写入前把当前值、目标值和 `fracDigits` 一起给用户确认，写入后再读一次核对
 
 **安全要求：**
 1. 监控点 `privilege` 必须包含 Write 权限

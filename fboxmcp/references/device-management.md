@@ -80,7 +80,7 @@
 |------|------|------|------|
 | boxNo | string? | 二选一 | 设备序列号 |
 | boxAlias | string? | 二选一 | 设备别名 |
-| logType | int? | 否 | 0 为 VPN 透传（默认），1 为远程下载 |
+| logType | int | 否 | 0 为 VPN 透传（默认），1 为远程下载。不需要时不传，不能传 `null` |
 
 同时填写 `boxNo` 和 `boxAlias` 会返回错误码 400；本工具强制仅允许在线设备（忽略 `onlyOnline`）。服务端接口既可用 `/api/v2/box/{boxId}/diagnostic/log?logType=...` 按数字 ID 调用，也可用 `/api/v2/box/diagnostic/log?boxNo=<序列号>&logType=...` 按序列号调用；两者都检查该用户对目标设备的远程操作权限。若同时提供路径 `boxId` 和查询 `boxNo`，以路径 ID 为准。MCP 工具先用用户提供的序列号或别名解析在线设备，再通过序列号读取日志。序列号路由返回 HTTP 404 时，改用同一设备的数字 ID 请求原有路由。
 
@@ -169,3 +169,19 @@
 | ip | string? | PLC IP（以太网时） |
 | port | int | 端口号 |
 
+---
+
+## open_vnc
+
+打开设备的 VNC 远程监控画面。**只能在 FBox 手机 App 里使用。**
+
+**参数：**
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| boxNo | string? | 二选一 | 设备序列号 |
+| boxAlias | string? | 二选一 | 设备别名 |
+
+只能打开在线设备（忽略 `onlyOnline`），离线设备返回 `code` 400。
+
+**返回：** 成功时 `data` 为 true，画面在手机 App 里打开。其他客户端（Claude Code、OpenClaw、Claude Desktop、Cursor 等）调用时返回 `code` 400 "客户端不支持"，这时告诉用户到手机 App 里打开，不要重试。

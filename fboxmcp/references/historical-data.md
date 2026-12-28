@@ -73,7 +73,7 @@
 | limit | ushort? | 否 | 最多返回的条数，默认 20，最大 100。数据更多时，返回时间段里最新的几条 |
 | onlyOnline | bool? | 否 | 是否要求设备在线，不传时不限制 |
 
-条目和通道的候选只有 `label`，没有 `value`，选中后把 `label` 填到 `itemName` 或 `channelName`。
+条目和通道的候选只有 `label`，没有 `value`，选中后把 `label` 填到 `itemName` 或 `channelName`。没传条目名称，或条目、通道没有相近名称时，候选最多只有前 5 个，要看全部用 `get_history_data_define_list`。
 
 ### 数据粒度（granularity）
 
@@ -82,9 +82,11 @@
 | Raw | 原始采样数据（默认） | 查看每条精确记录 |
 | Minutely | 按分钟聚合 | 短期趋势 |
 | Hourly | 按小时聚合 | 中期趋势 |
-| Daily | 按天聚合 | 长期趋势 |
+| Daily | 按 UTC 的天聚合，也就是北京时间 8:00 到次日 8:00 | 长期趋势 |
 
 非 Raw 粒度使用 First 聚合函数（取每个时间段第一条数据）。
+
+用户按北京时间的自然日看数据时，不要用 Daily，改用 Hourly 再按北京时间分到每一天。每次最多 100 条，时间长要分段查。
 
 **返回结构：**
 
