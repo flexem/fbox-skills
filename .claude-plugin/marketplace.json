@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "FBox 工业物联网 Claude 技能集合",
-    "version": "0.1.6"
+    "version": "0.1.7"
   },
   "plugins": [
     {
       "name": "fboxmcp",
       "source": "./fboxmcp",
-      "description": "通过 MCP 管理 FBox 工业物联网设备，支持设备状态、监控点读写、报警处理、历史数据查询和远程控制",
-      "version": "0.1.6",
+      "description": "通过 MCP 管理 FBox 工业物联网设备，支持设备状态、监控点读写、报警处理、历史数据查询和 VNC 远程画面（仅手机 App）",
+      "version": "0.1.7",
       "author": {"name": "flexem"},
       "license": "MIT",
       "keywords": ["fbox", "iot", "plc", "mcp", "industrial"],
